@@ -4,6 +4,7 @@
   --r:20px; --font:'Tajawal',system-ui,sans-serif; --head:'Tajawal',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+body{padding-bottom:104px}
 html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
