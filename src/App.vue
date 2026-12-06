@@ -21,7 +21,6 @@ onMounted(() => { loadInfo(); loadHome().catch(() => {}) })
   <BottomNav v-if="route.name !== 'product' && route.name !== 'checkout'" />
   <CartDrawer />
   <AuthModal />
-  <a v-if="waLink() && !['product','checkout'].includes(route.name)" class="wa-fab" :href="waLink()" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب"><Icon name="wa" :size="26" /></a>
   <Transition name="t"><div v-if="ui.toast" class="toast" role="status">{{ ui.toast }}</div></Transition>
 </template>
 
