@@ -35,7 +35,10 @@ async function run(fn) { err.value = ''; busy.value = true; try { await fn() } c
 
 const goPhone = () => {
   if (!validPhone(phone.value)) { err.value = 'أدخل رقم عراقي من 11 رقم يبدأ بـ 07'; return }
-  err.value = ''; phone.value = normPhone(phone.value); step.value = 'login'
+  err.value = ''; phone.value = normPhone(phone.value)
+  // تجريبي: بعد الرقم مباشرة شاشة رمز التحقق (مثل لافندر)
+  if (DEMO_AUTH) { otp.value = ''; startTimer(); step.value = 'otp'; return }
+  step.value = 'login'
 }
 const demoCode = () => { if (!/^\d{5}$/.test(otp.value)) throw new Error('اكتب رمز التحقق المكوّن من 5 أرقام') }
 const doLogin = () => run(async () => {
