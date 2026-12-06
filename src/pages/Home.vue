@@ -68,10 +68,14 @@ const otherRails = computed(() => {
 
     <section v-if="brandsList.length" class="sec">
       <div class="sec-head"><h2>العلامات التجارية</h2><RouterLink :to="{ name: 'products' }">عرض الكل</RouterLink></div>
-      <div class="brands">
-        <RouterLink v-for="b in brandsList" :key="b.id" :to="{ name: 'brand', params: { id: b.id } }" class="brand" :title="b.name">
-          <img :src="img(b.img)" :alt="b.name" loading="lazy">
-        </RouterLink>
+      <div class="brands" :style="{ '--dur': Math.max(brandsList.length * 3, 20) + 's' }">
+        <div class="track">
+          <template v-for="k in 2" :key="k">
+            <RouterLink v-for="b in brandsList" :key="k + '-' + b.id" :to="{ name: 'brand', params: { id: b.id } }" class="brand" :title="b.name" :aria-hidden="k === 2" :tabindex="k === 2 ? -1 : 0">
+              <img :src="img(b.img)" :alt="k === 1 ? b.name : ''" loading="lazy">
+            </RouterLink>
+          </template>
+        </div>
       </div>
     </section>
 
@@ -122,9 +126,12 @@ const otherRails = computed(() => {
 .dots{position:absolute;bottom:14px;right:50%;transform:translateX(50%);display:flex;gap:6px;z-index:2}
 .dots button{width:7px;height:7px;border-radius:4px;border:0;padding:0;background:rgba(255,255,255,.6);transition:width .2s}
 .dots button.on{width:20px;background:#fff}
-.brands{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}
-.brands::-webkit-scrollbar{display:none}
-.brand{flex:none;width:120px;height:72px;display:flex;align-items:center;justify-content:center;padding:8px}
+.brands{overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;width:max-content;animation:marquee var(--dur,30s) linear infinite}
+.brands:hover .track{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation-duration:calc(var(--dur,30s) * 3)}}
+.brand{flex:none;width:170px;height:90px;display:flex;align-items:center;justify-content:center;padding:10px 22px}
 .brand img{max-width:100%;max-height:56px;object-fit:contain}
 .cats{display:grid;grid-auto-flow:column;grid-auto-columns:190px;gap:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
 .cats::-webkit-scrollbar{display:none}
@@ -139,7 +146,7 @@ const otherRails = computed(() => {
   .shop{bottom:14px;left:14px;font-size:12px;padding:7px 13px}
   .arr{width:30px;height:30px}.arr.prev{right:8px}.arr.next{left:8px}
   .dots{bottom:8px}
-  .brand{width:96px;height:58px}
+  .brand{width:110px;height:60px;padding:8px 14px}
   .cats{grid-auto-columns:116px;gap:10px;margin:0 -16px;padding:0 16px 6px}
   .cat{border-radius:14px}
   .cat span{font-size:12.5px;bottom:10px}
