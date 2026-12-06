@@ -41,20 +41,6 @@ const otherRails = computed(() => {
 <template>
   <div class="container">
     <section class="hero">
-      <div class="hero-txt">
-        <span class="pill">وكلاء معتمدون لأشهر الماركات العالمية</span>
-        <h1>عناية أصلية لبشرتك وشعرك،<br>تصلك أينما كنت في العراق</h1>
-        <p class="muted">منتجات العناية بالبشرة والشعر والمكملات من ماركات موثوقة، مع الدفع عند الاستلام.</p>
-        <div class="hero-cta">
-          <RouterLink class="btn" :to="{ name: 'products' }">تسوّق الآن</RouterLink>
-          <RouterLink class="btn ghost" :to="{ name: 'products', query: { has_offer: 1 } }">العروض</RouterLink>
-        </div>
-        <div class="trust">
-          <span><Icon name="truck" :size="18" />توصيل لكل المحافظات</span>
-          <span><Icon name="shield" :size="18" />أصلي 100%</span>
-          <span><Icon name="cash" :size="18" />الدفع عند الاستلام</span>
-        </div>
-      </div>
       <RouterLink v-if="slide" :to="slideTo(slide)" class="hero-img"><img :src="img(slide.image)" :alt="slide.brand?.name || 'عرض'"></RouterLink>
       <div v-else class="hero-img skeleton"></div>
     </section>
@@ -111,18 +97,10 @@ const otherRails = computed(() => {
 </template>
 
 <style scoped>
-.hero{margin-top:24px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
-.hero-txt{background:var(--soft2);border-radius:28px;padding:52px;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.pill{align-self:flex-start;background:#fff;color:var(--brand);font-size:13px;padding:6px 14px;border-radius:999px}
-.hero h1{font-size:40px;line-height:1.4}
-.hero p{margin:0;font-size:16px;line-height:1.8;max-width:500px}
-.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
-.trust{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
-.trust span{display:inline-flex;gap:6px;align-items:center}
-.trust svg{color:var(--brand)}
-.hero-img{border-radius:28px;overflow:hidden;background:var(--soft);min-height:420px}
+.hero{margin-top:24px}
+.hero-img{display:block;border-radius:28px;overflow:hidden;background:var(--soft);aspect-ratio:21/8}
 .hero-img img{width:100%;height:100%;object-fit:cover}
-@media (max-width:900px){.hero{grid-template-columns:1fr;margin-top:14px;gap:12px}.hero-img{min-height:0;height:210px;order:-1;border-radius:22px}.hero-txt{padding:22px;border-radius:22px;gap:12px}.hero h1{font-size:23px;line-height:1.5}.hero p{font-size:14px}.hero-cta .btn{flex:1;min-height:46px}.trust{gap:10px;font-size:12px}}
+@media (max-width:760px){.hero{margin-top:12px}.hero-img{border-radius:20px;aspect-ratio:16/9}}
 .brands{overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent)}
 .track{display:flex;width:max-content;animation:marquee var(--dur,30s) linear infinite}
 .brands:hover .track{animation-play-state:paused}

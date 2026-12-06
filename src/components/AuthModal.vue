@@ -29,7 +29,6 @@ function done() {
   if (ui.authNext === 'checkout') router.push({ name: 'checkout' })
   ui.authNext = null
 }
-function guest() { ui.authOpen = false; ui.authNext = null; router.push({ name: 'checkout' }) }
 
 async function run(fn) { err.value = ''; busy.value = true; try { await fn() } catch (e) { err.value = e.message } finally { busy.value = false } }
 
@@ -85,10 +84,6 @@ const resend = (type) => run(async () => { if (!DEMO_AUTH) await sendOtp(phone.v
             <small class="muted hint">أدخل رقمك العراقي الذي يبدأ بـ 07</small>
           </label>
           <p v-if="err" class="err">{{ err }}</p>
-          <template v-if="forCheckout">
-            <div class="or"><span></span>أو<span></span></div>
-            <button type="button" class="btn ghost block" @click="guest">أكمل الطلب كضيف بدون حساب</button>
-          </template>
         </form>
 
         <form v-else-if="step === 'login'" class="m-body" @submit.prevent="doLogin">

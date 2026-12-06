@@ -20,6 +20,7 @@ const newAddr = reactive({ name: 'المنزل', city_id: '', region: '', street
 const addingAddr = ref(false)
 
 onMounted(async () => {
+  if (!auth.signedIn) { ui.authNext = 'checkout'; ui.authOpen = true; router.replace('/'); return }
   try { await loadCities() } catch (e) { err.value = e.message }
   if (auth.isLoggedIn) {
     try { await fetchCart(cart.coupon ? { coupon_code: cart.coupon } : undefined) } catch {}
