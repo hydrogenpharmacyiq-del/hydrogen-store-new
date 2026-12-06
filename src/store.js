@@ -1,5 +1,9 @@
 import { reactive, computed, watch } from 'vue'
 import { api, getToken, setToken, setUnauthorizedHandler, unitPrice } from './api'
+import { DEMO_AUTH } from './config'
+
+const DEMO_KEY = 'hydrogen.demoUser'
+const loadDemo = () => { if (!DEMO_AUTH) return null; try { return JSON.parse(localStorage.getItem(DEMO_KEY) || 'null') } catch { return null } }
 
 const GUEST_KEY = 'hydrogen.guestCart'
 const loadGuest = () => { try { return JSON.parse(localStorage.getItem(GUEST_KEY) || '[]') } catch { return [] } }
@@ -10,8 +14,10 @@ export function toast(msg) { ui.toast = msg; clearTimeout(toastTimer); toastTime
 
 export const auth = reactive({
   token: getToken(),
-  user: null,
-  get isLoggedIn() { return !!this.token }
+  user: loadDemo(),
+  get isLoggedIn() { return !!this.token },
+  // مسجّل (حساب حقيقي أو حساب تجريبي)
+  get signedIn() { return !!this.token || !!this.user?.demo }
 })
 
 export const cart = reactive({
@@ -97,7 +103,13 @@ export async function register({ full_name, phone_number, password, otp }) {
   await acceptLogin(r)
 }
 export const forgetPassword = (phone_number, otp, new_password) => api.post('/forget-password', { phone_number, otp: String(otp), new_password, confirm_password: new_password })
+// وضع تجريبي: يسجّل الزبون محلياً بدون السيرفر (السلة والطلب يمشون كضيف بنفس الاسم والرقم)
+export function demoSignIn({ full_name, phone_number }) {
+  auth.user = { demo: true, full_name: full_name || 'زبون هيدروجين', phone_number }
+  try { localStorage.setItem(DEMO_KEY, JSON.stringify(auth.user)) } catch {}
+}
 export async function logout() {
+  if (auth.user?.demo && !auth.token) { auth.user = null; try { localStorage.removeItem(DEMO_KEY) } catch {} ; return }
   try { await api.post('/logout') } catch {}
   clearAuth()
 }

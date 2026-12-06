@@ -3,7 +3,7 @@ import Icon from './Icon.vue'
 import { ui, auth, cartCount } from '../store'
 import { useRouter } from 'vue-router'
 const router = useRouter()
-function account() { auth.isLoggedIn ? router.push({ name: 'account' }) : ((ui.authNext = null), (ui.authOpen = true)) }
+function account() { auth.signedIn ? router.push({ name: 'account' }) : ((ui.authNext = null), (ui.authOpen = true)) }
 </script>
 <template>
   <nav class="bn" aria-label="التنقل">

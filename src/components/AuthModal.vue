@@ -2,7 +2,8 @@
 import { ref, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Icon from './Icon.vue'
-import { ui, login, sendOtp, register, forgetPassword, toast } from '../store'
+import { ui, login, sendOtp, register, forgetPassword, toast, demoSignIn } from '../store'
+import { DEMO_AUTH } from '../config'
 import { normPhone, validPhone } from '../api'
 
 const router = useRouter()
@@ -36,20 +37,28 @@ const goPhone = () => {
   if (!validPhone(phone.value)) { err.value = 'أدخل رقم عراقي من 11 رقم يبدأ بـ 07'; return }
   err.value = ''; phone.value = normPhone(phone.value); step.value = 'login'
 }
-const doLogin = () => run(async () => { await login(phone.value, password.value); done() })
+const demoCode = () => { if (!/^\d{5}$/.test(otp.value)) throw new Error('اكتب رمز التحقق المكوّن من 5 أرقام') }
+const doLogin = () => run(async () => {
+  if (DEMO_AUTH) { if (!password.value) throw new Error('اكتب كلمة المرور'); demoSignIn({ phone_number: phone.value }); return done() }
+  await login(phone.value, password.value); done()
+})
 const doRegisterOtp = () => run(async () => {
   if (name.value.trim().length < 2) throw new Error('اكتب اسمك')
   if (password.value.length < 8) throw new Error('كلمة المرور 8 أحرف على الأقل')
-  await sendOtp(phone.value, 'register'); startTimer(); step.value = 'otp'
+  if (!DEMO_AUTH) await sendOtp(phone.value, 'register')
+  otp.value = ''; startTimer(); step.value = 'otp'
 })
-const doRegister = () => run(async () => { await register({ full_name: name.value.trim(), phone_number: phone.value, password: password.value, otp: otp.value }); done() })
-const doForgotOtp = () => run(async () => { await sendOtp(phone.value, 'forget_password'); startTimer(); password.value = ''; step.value = 'reset' })
+const doRegister = () => run(async () => {
+  if (DEMO_AUTH) { demoCode(); demoSignIn({ full_name: name.value.trim(), phone_number: phone.value }); return done() }
+  await register({ full_name: name.value.trim(), phone_number: phone.value, password: password.value, otp: otp.value }); done() })
+const doForgotOtp = () => run(async () => { if (!DEMO_AUTH) await sendOtp(phone.value, 'forget_password'); otp.value = ''; startTimer(); password.value = ''; step.value = 'reset' })
 const doReset = () => run(async () => {
   if (password.value.length < 8) throw new Error('كلمة المرور 8 أحرف على الأقل')
+  if (DEMO_AUTH) { demoCode(); demoSignIn({ phone_number: phone.value }); return done() }
   await forgetPassword(phone.value, otp.value, password.value)
   await login(phone.value, password.value); done()
 })
-const resend = (type) => run(async () => { await sendOtp(phone.value, type); startTimer() })
+const resend = (type) => run(async () => { if (!DEMO_AUTH) await sendOtp(phone.value, type); startTimer() })
 </script>
 
 <template>
@@ -99,7 +108,8 @@ const resend = (type) => run(async () => { await sendOtp(phone.value, type); sta
         </form>
 
         <form v-else-if="step === 'otp'" class="m-body" @submit.prevent="doRegister">
-          <p class="muted">أرسلنا رمز التحقق إلى <b dir="ltr">{{ phone }}</b></p>
+          <p class="muted">أرسلنا رمز التحقق (5 أرقام) على <b>واتساب</b> للرقم <b dir="ltr">{{ phone }}</b></p>
+          <p v-if="DEMO_AUTH" class="demo">نسخة تجريبية: الرمز يوصل على واتساب بالنسخة النهائية. هسه اكتب أي 5 أرقام (مثلاً 12345).</p>
           <label class="field">رمز التحقق<input v-model="otp" class="otp" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="5" autofocus></label>
           <p v-if="err" class="err">{{ err }}</p>
           <button class="btn block" :disabled="busy || !otp">تأكيد وإنشاء الحساب</button>
@@ -107,7 +117,8 @@ const resend = (type) => run(async () => { await sendOtp(phone.value, type); sta
         </form>
 
         <form v-else-if="step === 'reset'" class="m-body" @submit.prevent="doReset">
-          <p class="muted">أرسلنا رمز التحقق إلى <b dir="ltr">{{ phone }}</b></p>
+          <p class="muted">أرسلنا رمز التحقق (5 أرقام) على <b>واتساب</b> للرقم <b dir="ltr">{{ phone }}</b></p>
+          <p v-if="DEMO_AUTH" class="demo">نسخة تجريبية: الرمز يوصل على واتساب بالنسخة النهائية. هسه اكتب أي 5 أرقام (مثلاً 12345).</p>
           <label class="field">رمز التحقق<input v-model="otp" class="otp" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="5"></label>
           <label class="field">كلمة المرور الجديدة<input v-model="password" type="password" autocomplete="new-password"></label>
           <p v-if="err" class="err">{{ err }}</p>
@@ -144,4 +155,5 @@ const resend = (type) => run(async () => { await sendOtp(phone.value, type); sta
 .fade-enter-active,.fade-leave-active{transition:opacity .2s}
 .fade-enter-from,.fade-leave-to{opacity:0}
 @media (max-width:760px){.wrap{align-items:center;padding:16px}.modal{border-radius:22px}.m-body{padding:20px 18px 22px}}
+.demo{background:#FFF7E6;border:1px dashed #E0B45A;color:#7A5A12;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin:0}
 </style>

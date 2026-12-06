@@ -28,7 +28,7 @@ async function applyCoupon() {
 }
 function next() {
   ui.cartOpen = false
-  if (auth.isLoggedIn) router.push({ name: 'checkout' })
+  if (auth.signedIn) router.push({ name: 'checkout' })
   else { ui.authNext = 'checkout'; ui.authOpen = true }
 }
 function close() { ui.cartOpen = false }

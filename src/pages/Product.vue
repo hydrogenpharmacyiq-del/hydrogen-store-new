@@ -37,7 +37,7 @@ async function add() { await addToCart(p.value, qty.value) }
 async function buyNow() {
   const ok = await setQty(p.value, inCart.value + qty.value)
   if (!ok) return
-  if (auth.isLoggedIn) router.push({ name: 'checkout' })
+  if (auth.signedIn) router.push({ name: 'checkout' })
   else { ui.authNext = 'checkout'; ui.authOpen = true }
 }
 async function toggleFav() {

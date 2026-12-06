@@ -4,13 +4,13 @@ import { useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import { auth, ui, logout } from '../store'
 const router = useRouter()
-onMounted(() => { if (!auth.isLoggedIn) { ui.authNext = null; ui.authOpen = true } })
+onMounted(() => { if (!auth.signedIn) { ui.authNext = null; ui.authOpen = true } })
 async function out() { await logout(); router.push('/') }
 </script>
 <template>
   <div class="container ac">
     <h1>حسابي</h1>
-    <div v-if="auth.isLoggedIn" class="card">
+    <div v-if="auth.signedIn" class="card">
       <span class="av"><Icon name="user" :size="28" /></span>
       <div><b>{{ auth.user?.full_name || 'أهلاً بك' }}</b><span class="muted" dir="ltr">{{ auth.user?.phone_number }}</span></div>
       <button class="btn ghost" @click="out"><Icon name="logout" :size="18" />تسجيل الخروج</button>

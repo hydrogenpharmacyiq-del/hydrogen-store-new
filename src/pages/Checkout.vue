@@ -118,7 +118,7 @@ const addrLine = (a) => [a.city?.name, a.region, a.street, a.land_mark].filter(B
       <form class="main" novalidate @submit.prevent="placeOrder">
         <section class="box">
           <div class="box-h"><h2>معلومات التوصيل</h2>
-            <button v-if="!auth.isLoggedIn" type="button" class="lnk" @click="ui.authNext = 'checkout'; ui.authOpen = true">عندك حساب؟ سجّل دخول</button>
+            <button v-if="!auth.signedIn" type="button" class="lnk" @click="ui.authNext = 'checkout'; ui.authOpen = true">عندك حساب؟ سجّل دخول</button>
           </div>
 
           <template v-if="!auth.isLoggedIn">

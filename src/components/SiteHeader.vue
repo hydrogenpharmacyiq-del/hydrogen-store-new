@@ -18,7 +18,7 @@ async function toggleSearch() {
   if (searchOpen.value) { await nextTick(); qInput.value?.focus() }
 }
 function account() {
-  if (auth.isLoggedIn) router.push({ name: 'account' })
+  if (auth.signedIn) router.push({ name: 'account' })
   else { ui.authNext = null; ui.authOpen = true }
 }
 </script>
@@ -29,7 +29,7 @@ function account() {
       <div class="side start">
         <a v-if="site.info?.phone" class="ic" :href="`tel:${site.info.phone}`" aria-label="اتصل بنا"><Icon name="phone" :size="21" /></a>
         <RouterLink v-else class="ic" :to="{ name: 'products' }" aria-label="الأقسام"><Icon name="menu" :size="22" /></RouterLink>
-        <button class="txt hide-sm" @click="account"><Icon name="user" :size="19" />{{ auth.isLoggedIn ? (auth.user?.full_name?.split(' ')[0] || 'حسابي') : 'تسجيل الدخول' }}</button>
+        <button class="txt hide-sm" @click="account"><Icon name="user" :size="19" />{{ auth.signedIn ? (auth.user?.full_name?.split(' ')[0] || 'حسابي') : 'تسجيل الدخول' }}</button>
       </div>
 
       <RouterLink to="/" class="logo" aria-label="صيدلية هيدروجين — الرئيسية">
