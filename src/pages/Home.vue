@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import ProductCard from '../components/ProductCard.vue'
 import Icon from '../components/Icon.vue'
 import { site, loadHome } from '../shared'
@@ -12,9 +12,26 @@ onMounted(async () => {
   try { const r = await cached('/products-statistics', null, 300000); stats.value = r.data || r } catch {}
 })
 const home = computed(() => site.home)
-const slide = computed(() => home.value?.sliderImages?.[0])
 const brandsList = computed(() => (home.value?.mostPopularBrands?.length ? home.value.mostPopularBrands : home.value?.brands) || [])
 const slideTo = (s) => (s?.product_id ? { name: 'product', params: { id: s.product_id } } : s?.brand_id ? { name: 'brand', params: { id: s.brand_id } } : s?.category_id ? { name: 'category', params: { id: s.category_id } } : { name: 'products' })
+// البنرات المتحركة: صور السلايدر + بنرات الأقسام من لوحة التحكم
+const slides = computed(() => {
+  const out = []; const seen = new Set()
+  const add = (image, to, alt) => { if (image && !seen.has(image)) { seen.add(image); out.push({ image, to, alt }) } }
+  for (const s of home.value?.sliderImages || []) add(s.image, slideTo(s), s.brand?.name || 'عرض')
+  for (const h of home.value?.homeCategories || []) for (const im of [].concat(h.image || [])) add(im, h.brand_id ? { name: 'brand', params: { id: h.brand_id } } : h.category_id ? { name: 'category', params: { id: h.category_id } } : { name: 'products' }, h.name)
+  return out
+})
+const cur = ref(0)
+let timer = null
+const go = (d) => { const n = slides.value.length; if (n) cur.value = (cur.value + d + n) % n }
+const play = () => { clearInterval(timer); if (slides.value.length > 1) timer = setInterval(() => go(1), 4500) }
+const pause = () => clearInterval(timer)
+watch(() => slides.value.length, play, { immediate: true })
+onBeforeUnmount(pause)
+let tx = 0
+const ts = (e) => { tx = e.touches[0].clientX; pause() }
+const te = (e) => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) go(d > 0 ? 1 : -1); play() }
 const sections = computed(() => (home.value?.homeCategories || []).map((h) => ({
   ...h, items: (h.products || []).map((x) => x.product).filter(Boolean),
   to: h.brand_id ? { name: 'brand', params: { id: h.brand_id } } : h.category_id ? { name: 'category', params: { id: h.category_id } } : { name: 'products' }
@@ -40,9 +57,16 @@ const otherRails = computed(() => {
 
 <template>
   <div class="container">
-    <section class="hero">
-      <RouterLink v-if="slide" :to="slideTo(slide)" class="hero-img"><img :src="img(slide.image)" :alt="slide.brand?.name || 'عرض'"></RouterLink>
+    <section class="hero" @mouseenter="pause" @mouseleave="play" @touchstart.passive="ts" @touchend="te">
+      <div v-if="slides.length" class="strip" :style="{ transform: `translateX(${cur * 100}%)` }">
+        <RouterLink v-for="(b, i) in slides" :key="b.image" :to="b.to" class="hero-img" :aria-hidden="i !== cur" :tabindex="i === cur ? 0 : -1">
+          <img :src="img(b.image)" :alt="b.alt" :loading="i ? 'lazy' : 'eager'">
+        </RouterLink>
+      </div>
       <div v-else class="hero-img skeleton"></div>
+      <div v-if="slides.length > 1" class="dots">
+        <button v-for="(b, i) in slides" :key="i" :class="{ on: i === cur }" :aria-label="`بنر ${i + 1}`" @click="cur = i; play()"></button>
+      </div>
     </section>
 
     <p v-if="err" class="muted">{{ err }}</p>
@@ -97,10 +121,15 @@ const otherRails = computed(() => {
 </template>
 
 <style scoped>
-.hero{margin-top:24px}
-.hero-img{display:block;border-radius:28px;overflow:hidden;background:var(--soft);aspect-ratio:21/8}
+.hero{position:relative;margin-top:24px;border-radius:28px;overflow:hidden;background:var(--soft);aspect-ratio:21/8}
+.strip{display:flex;height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.hero-img{flex:0 0 100%;display:block;height:100%}
 .hero-img img{width:100%;height:100%;object-fit:cover}
-@media (max-width:760px){.hero{margin-top:12px}.hero-img{border-radius:20px;aspect-ratio:16/9}}
+.hero>.hero-img.skeleton{height:100%}
+.dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:999px;background:rgba(0,0,0,.18);backdrop-filter:blur(4px)}
+.dots button{width:7px;height:7px;padding:0;border:0;border-radius:4px;background:rgba(255,255,255,.6);transition:width .25s,background .25s}
+.dots button.on{width:20px;background:#fff}
+@media (max-width:760px){.hero{margin-top:12px;border-radius:20px;aspect-ratio:16/9}.dots{bottom:8px}}
 .brands{overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(to left,transparent,#000 8%,#000 92%,transparent)}
 .track{display:flex;width:max-content;animation:marquee var(--dur,30s) linear infinite}
 .brands:hover .track{animation-play-state:paused}
