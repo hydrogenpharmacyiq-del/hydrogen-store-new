@@ -9,7 +9,6 @@ function account() { auth.signedIn ? router.push({ name: 'account' }) : ((ui.aut
   <nav class="bn" aria-label="التنقل">
     <RouterLink to="/" class="it" exact-active-class="on"><Icon name="home" :size="22" />الرئيسية</RouterLink>
     <RouterLink :to="{ name: 'products' }" class="it"><Icon name="grid" :size="22" />التصنيفات</RouterLink>
-    <RouterLink :to="{ name: 'products', query: { has_offer: 1 } }" class="mid" aria-label="العروض"><b>%</b>العروض</RouterLink>
     <button class="it" @click="ui.cartOpen = true"><span class="ic"><Icon name="bag" :size="22" /><span v-if="cartCount" class="cnt">{{ cartCount }}</span></span>الحقيبة</button>
     <button class="it" @click="account"><Icon name="user" :size="22" />حسابي</button>
   </nav>
